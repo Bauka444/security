@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Отчёт: периметр и криптография</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono&display=swap" rel="stylesheet">
+<style>
+/* VOICE: лабораторный отчёт, сдержанный и точный. IDEA: лабораторный журнал с вкладками-страницами.
+   PICTURE: схема стенда с цветом решения МЭ на каждой связи. COLOUR/TYPE: Lab poster — оксфордский синий, белые панели, маджента для результата; Red Hat.
+   LAYOUT: синяя шапка с навигацией по 8 страницам, одна страница на экран, таблицы в .stack/.scroll. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#070f26);--panel:light-dark(#fff,#0f1d42);--ink:light-dark(#0b1f4b,#e6ebf7);--mut:light-dark(#4a5878,#a3b0cf);--line:light-dark(#d5dbea,#24345f);--band:#0b1f4b;--acc:#e0115f;--ok:light-dark(#0b7a4b,#4fd69a);--no:light-dark(#c0123f,#ff6b8e);--code:light-dark(#f0f3fa,#0a1533)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .5em}
+h2{font-size:clamp(26px,3.4vw,40px)}h3{font-size:20px;margin-top:1.4em}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+p,li{max-width:72ch}code,pre{font-family:"Red Hat Mono",ui-monospace,monospace;font-size:13.5px}code{overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto;line-height:1.45;margin:0}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;background:var(--panel);font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}th{font-weight:700;background:var(--code)}
+.ok{color:var(--ok);font-weight:700;white-space:nowrap}.no{color:var(--no);font-weight:700;white-space:nowrap}
+.note{border-left:3px solid var(--acc);padding:8px 14px;background:var(--panel);margin:16px 0;max-width:80ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.copy{float:right;font:500 14px "Red Hat Text",sans-serif;min-height:36px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;margin-bottom:6px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<style>
+header{background:var(--band);color:#fff;padding:22px max(5vw,16px) 0}
+header h1{font-size:clamp(24px,3vw,36px);margin:0 0 4px}header p{margin:0 0 14px;color:#c4cde6;font-size:15px}
+nav{display:flex;gap:4px;overflow-x:auto;max-width:1240px;margin:0 auto}
+nav a{flex:none;color:#c4cde6;text-decoration:none;padding:12px 11px;font-size:15px;border-radius:8px 8px 0 0;font-weight:500;min-height:44px}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+section.page{display:none}section.page.on{display:block}
+</style>
+<header></header><script>{
+const pages=[...document.querySelectorAll('section.page')],nav=document.getElementById('nav');
+nav.innerHTML=pages.map(p=>`<a href="#${p.id}">${p.dataset.t}</a>`).join('');
+const show=()=>{const id=pages.some(p=>'#'+p.id===location.hash)?location.hash.slice(1):pages[0].id;
+ pages.forEach(p=>p.classList.toggle('on',p.id===id));
+ nav.querySelectorAll('a').forEach(a=>{const on=a.getAttribute('href')==='#'+id;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(on)a.scrollIntoView({block:'nearest',inline:'nearest'})});};
+addEventListener('hashchange',()=>{show();scrollTo(0,0)});show();
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById(b.dataset.c).textContent);b.textContent='Скопировано'}catch(e){b.textContent='Выделите текст вручную'}setTimeout(()=>b.textContent='Копировать',1800)}));
+}</script></body></html>
